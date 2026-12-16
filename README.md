@@ -35,6 +35,16 @@ app é preservado. Depois de rodar, remova as duas variáveis do `.env.local`.
 
 Importe o repositório ou use `npx vercel`, e defina `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`.
 
+## Instalar no celular ou tablet (PWA)
+
+O app pode ser instalado como aplicativo, com ícone na tela inicial e tela cheia:
+
+- **Android (Chrome):** abra o site, toque em ⋮ e em "Instalar app" (ou "Adicionar à tela inicial").
+- **iPhone/iPad (Safari):** abra o site, toque em Compartilhar e em "Adicionar à Tela de Início".
+
+Atualizações chegam sozinhas: ao abrir o app depois de um deploy, a versão nova é baixada e usada na abertura seguinte.
+Os arquivos do app ficam guardados no aparelho, mas as orações vêm do Supabase, então é preciso internet para vê-las.
+
 ## Testes
 
 ```bash
