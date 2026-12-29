@@ -53,7 +53,7 @@ export interface Store {
 
   createRoutine(routine: { name: string; weekday: number | null; is_base: boolean; position: number }): Promise<Routine>;
   deleteRoutine(id: string): Promise<void>;
-  createSection(section: { routine_id: string; title: string; position: number }): Promise<void>;
+  createSection(section: { routine_id: string; title: string; position: number }): Promise<{ id: string }>;
   renameSection(id: string, title: string): Promise<void>;
   deleteSection(id: string): Promise<void>;
   createItem(item: { section_id: string; prayer_id: string; position: number }): Promise<void>;

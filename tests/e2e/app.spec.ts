@@ -476,3 +476,86 @@ test.describe('pausa entre orações', () => {
     await expect(page.getByLabel('Duração da pausa')).toBeDisabled();
   });
 });
+
+test.describe('backup', () => {
+  async function exportBackup(page: Page) {
+    await page.locator('.menu summary').click();
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Exportar backup (JSON)' }).click(),
+    ]);
+    return download.path();
+  }
+
+  test('restaurar desfaz as mudanças feitas depois do backup', async ({ page }) => {
+    await login(page, SATURDAY);
+    const file = await exportBackup(page);
+    const saturdayPrayers = await page.locator('.prayer').count();
+
+    // Muda o texto de uma oração e exclui a segunda-feira.
+    await page.goto('/oracoes');
+    await page.getByLabel('Buscar orações').fill('movei');
+    await page.getByRole('link', { name: /Movei-me/ }).click();
+    await page.getByLabel('Texto da oração').fill('Texto mudado depois do backup.');
+    await page.getByRole('button', { name: 'Salvar' }).click();
+    await expect(page.locator('h1')).toHaveText('Biblioteca');
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Editar este dia' }).click();
+    await page.getByRole('button', { name: 'Excluir este dia' }).click();
+    await page.getByRole('button', { name: 'Sim, excluir' }).click();
+    await expect(page.getByText('Nada mais cadastrado para sábado.')).toBeVisible();
+
+    await page.locator('.menu summary').click();
+    await page.getByLabel('Arquivo de backup').setInputFiles(file);
+    const dialog = page.getByRole('dialog', { name: 'Restaurar backup' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText('1 oração volta ao texto do backup: Movei-me');
+    await expect(dialog).toContainText('A base e 7 dias voltam a ficar como no backup.');
+    await noOverflow(page);
+    await dialog.getByRole('button', { name: 'Restaurar' }).click();
+    await expect(page.getByRole('dialog', { name: 'Backup restaurado' })).toBeVisible();
+    await page.getByRole('button', { name: 'Fechar' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+
+    await expect(page.locator('h1')).toHaveText('Sábado');
+    await expect(page.getByText('Nada mais cadastrado para sábado.')).toHaveCount(0);
+    await expect(page.locator('.prayer')).toHaveCount(saturdayPrayers);
+    const prayer = page.locator('.prayer', { hasText: 'Movei-me' });
+    await prayer.locator('summary').click();
+    await expect(prayer.locator('.prayer-text')).not.toContainText('Texto mudado depois do backup.');
+  });
+
+  test('cancelar não muda nada', async ({ page }) => {
+    await login(page);
+    const file = await exportBackup(page);
+    await page.getByLabel('Arquivo de backup').setInputFiles(file);
+    await page.getByRole('dialog').getByRole('button', { name: 'Cancelar' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+
+  test('arquivo que não é backup mostra um aviso', async ({ page }) => {
+    await login(page);
+    await page.locator('.menu summary').click();
+    await page.getByLabel('Arquivo de backup').setInputFiles({ name: 'outro.json', mimeType: 'application/json', buffer: Buffer.from('{"a":1}') });
+    await expect(page.getByRole('alert')).toContainText('não é um backup das orações');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+
+  test('no celular, exportar abre o menu de compartilhar do aparelho', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'O menu de compartilhar é usado só em telas de toque.');
+    await page.addInitScript(() => {
+      const w = window as unknown as { shared?: { name: string; size: number }[] };
+      Object.defineProperty(navigator, 'canShare', { value: (d: ShareData) => !!d.files?.length });
+      Object.defineProperty(navigator, 'share', {
+        value: async (d: ShareData) => {
+          w.shared = d.files!.map((f) => ({ name: f.name, size: f.size }));
+        },
+      });
+    });
+    await login(page);
+    await page.locator('.menu summary').click();
+    await page.getByRole('button', { name: 'Exportar backup (JSON)' }).click();
+    const shared = await page.waitForFunction(() => (window as unknown as { shared?: unknown }).shared).then((h) => h.jsonValue());
+    expect(shared).toEqual([{ name: expect.stringMatching(/^oracoes-backup-.*\.json$/), size: expect.any(Number) }]);
+  });
+});

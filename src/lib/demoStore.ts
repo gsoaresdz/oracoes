@@ -140,11 +140,13 @@ export function createDemoStore(): Store {
       });
     },
     async createSection({ routine_id, title, position }) {
+      const id = uuid();
       mutate((data) => {
         data.routines
           .find((r) => r.id === routine_id)!
-          .sections.push({ id: uuid(), routine_id, title, is_base_slot: false, position, items: [] });
+          .sections.push({ id, routine_id, title, is_base_slot: false, position, items: [] });
       });
+      return { id };
     },
     async renameSection(id, title) {
       mutate((data) => {

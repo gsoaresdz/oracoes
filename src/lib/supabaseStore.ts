@@ -88,7 +88,7 @@ export function createSupabaseStore(url: string, anonKey: string): Store {
       check(await db.from('routines').delete().eq('id', id));
     },
     async createSection({ routine_id, title, position }) {
-      check(await db.from('routine_sections').insert({ routine_id, title, position }));
+      return checkRow<{ id: string }>(await db.from('routine_sections').insert({ routine_id, title, position }).select('id').single());
     },
     async renameSection(id, title) {
       check(await db.from('routine_sections').update({ title }).eq('id', id));
