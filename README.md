@@ -45,6 +45,18 @@ O app pode ser instalado como aplicativo, com ícone na tela inicial e tela chei
 Atualizações chegam sozinhas: ao abrir o app depois de um deploy, a versão nova é baixada e usada na abertura seguinte.
 Os arquivos do app ficam guardados no aparelho, mas as orações vêm do Supabase, então é preciso internet para vê-las.
 
+## Backup
+
+No menu ☰:
+
+- **Exportar backup (JSON):** gera um arquivo com todas as orações, a base e os dias. No celular e no tablet abre o menu
+  de compartilhar do aparelho (para salvar em Arquivos, Drive, e-mail...); no computador, baixa o arquivo.
+- **Restaurar backup…:** escolha um arquivo exportado. O app mostra o que vai mudar e só grava depois da confirmação.
+  As orações (pelo título), a base e os dias voltam a ficar como no backup; orações criadas depois dele continuam na
+  Biblioteca. Se a restauração for interrompida, pode ser repetida.
+
+Guarde o arquivo fora do aparelho. No plano gratuito, o Supabase não oferece backups para baixar.
+
 ## Testes
 
 ```bash
